@@ -68,7 +68,7 @@ DOANBe1/
 
 ### Bước 2: Khởi tạo Cơ sở dữ liệu
 1. Mở **phpMyAdmin** (`http://localhost/phpmyadmin`).
-2. Tạo cơ sở dữ liệu mới (ví dụ: `chothuethietbi` hoặc tên database của dự án) với bảng mã `utf8mb4_unicode_ci`.
+2. Tạo cơ sở dữ liệu mới (ví dụ: `chothuethietbi_db` hoặc tên database của dự án) với bảng mã `utf8mb4_unicode_ci`.
 3. Import file `.sql` của dự án vào cơ sở dữ liệu vừa tạo.
 
 ### Bước 3: Cấu hình kết nối Database
