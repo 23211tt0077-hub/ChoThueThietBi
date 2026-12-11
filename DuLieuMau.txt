@@ -1,0 +1,113 @@
+================================================================================
+DỮ LIỆU MẪU KIỂM THỬ THANH TOÁN SANDBOX - HỆ THỐNG CHOTHUETHIETBI (DOANBe1)
+================================================================================
+
+1. DANH SÁCH THẺ / TÀI KHOẢN NGÂN HÀNG HỢP LỆ (BANK SANDBOX)
+--------------------------------------------------------------------------------
+Lưu ý quy tắc nhập liệu:
+- Số thẻ / STK: Nhập liền 16 chữ số (không khoảng trắng).
+- Họ và tên chủ thẻ: Nhập không dấu hoặc có dấu đều được hệ thống chuẩn hóa IN HOA.
+- Ngày phát hành: Định dạng MM/YY (ví dụ: 05/23).
+- Nội dung chuyển khoản bắt buộc: THANHTOAN DH{ID_DON_HANG} (VD: THANHTOAN DH15)
+
+[Thẻ 1 - Thanh toán thành công (Hoạt động)]
+- Ngân hàng        : Vietcombank
+- Số thẻ / STK     : 9704366812345678
+- Họ và tên chủ thẻ: NGUYEN VAN AN
+- Ngày phát hành   : 05/23
+- Số dư khả dụng   : 50,000,000 VNĐ
+- Trạng thái       : ACTIVE (Hoạt động)
+
+[Thẻ 2 - Thanh toán thành công (Hoạt động)]
+- Ngân hàng        : Techcombank
+- Số thẻ / STK     : 9704078899001122
+- Họ và tên chủ thẻ: TRAN THI BINH
+- Ngày phát hành   : 11/24
+- Số dư khả dụng   : 30,000,000 VNĐ
+- Trạng thái       : ACTIVE (Hoạt động)
+
+[Thẻ 3 - Thanh toán thành công (Hoạt động)]
+- Ngân hàng        : MB Bank
+- Số thẻ / STK     : 9704229200112233
+- Họ và tên chủ thẻ: LE HOANG CUONG
+- Ngày phát hành   : 08/22
+- Số dư khả dụng   : 25,000,000 VNĐ
+- Trạng thái       : ACTIVE (Hoạt động)
+
+[Thẻ 4 - Test trường hợp thẻ bị khóa]
+- Ngân hàng        : BIDV
+- Số thẻ / STK     : 9704180044556677
+- Họ và tên chủ thẻ: PHAM MINH DUNG
+- Ngày phát hành   : 03/21
+- Số dư khả dụng   : 15,000,000 VNĐ
+- Trạng thái       : LOCKED (Bị khóa -> Báo lỗi 423 - CARD_LOCKED)
+
+[Thẻ 5 - Test trường hợp không đủ số dư]
+- Ngân hàng        : ACB
+- Số thẻ / STK     : 9704161122334455
+- Họ và tên chủ thẻ: VO THU HA
+- Ngày phát hành   : 09/25
+- Số dư khả dụng   : 200,000 VNĐ
+- Trạng thái       : ACTIVE (Hoạt động -> Báo lỗi 402 nếu đơn > 200,000đ)
+
+
+2. DANH SÁCH VÍ ĐIỆN TỬ MOMO HỢP LỆ (MOMO SANDBOX)
+--------------------------------------------------------------------------------
+Lưu ý quy tắc nhập liệu:
+- Số điện thoại ví: Đúng 10 chữ số, bắt đầu bằng số 0.
+- Mã OTP xác thực mặc định cho tất cả ví Sandbox: 123456
+
+[Ví MoMo 1 - Thanh toán thành công (Hoạt động)]
+- Số điện thoại ví : 0909123456
+- Họ và tên chủ ví : NGUYEN VAN AN
+- Mã OTP           : 123456
+- Số dư khả dụng   : 50,000,000 VNĐ
+- Trạng thái       : ACTIVE (Hoạt động)
+
+[Ví MoMo 2 - Test trường hợp ví không đủ số dư]
+- Số điện thoại ví : 0918222333
+- Họ và tên chủ ví : TRAN THI BINH
+- Mã OTP           : 123456
+- Số dư khả dụng   : 15,000 VNĐ
+- Trạng thái       : ACTIVE (Hoạt động -> Báo lỗi resultCode = 1005)
+
+[Ví MoMo 3 - Test trường hợp ví bị khóa]
+- Số điện thoại ví : 0933444555
+- Họ và tên chủ ví : LE HOANG CUONG
+- Mã OTP           : 123456
+- Số dư khả dụng   : 10,000,000 VNĐ
+- Trạng thái       : LOCKED (Tạm khóa -> Báo lỗi resultCode = 1007)
+
+
+3. CÁC KỊCH BẢN KIỂM THỬ (TEST CASES)
+--------------------------------------------------------------------------------
+Case 1: Thanh toán Ngân hàng thành công
+- Nhập đúng thông tin Thẻ 1, số tiền bằng đúng tổng đơn, nội dung "THANHTOAN DH{id}".
+- Kết quả: Đơn hàng chuyển sang trạng thái "approved", nhận thông báo thành công.
+
+Case 2: Nhập sai thông tin thẻ / không khớp ngân hàng / sai ngày phát hành
+- Nhập số thẻ lạ (VD: 1234567890123456) hoặc chọn sai ngân hàng / sai MM/YY.
+- Kết quả: Hệ thống từ chối giao dịch (404 / 422), giữ nguyên trang thanh toán.
+
+Case 3: Chuyển khoản thiếu tiền hoặc sai nội dung chuyển khoản
+- Dùng Thẻ 1, nhập số tiền nhỏ hơn tổng đơn hoặc xóa mã "THANHTOAN DH{id}".
+- Kết quả: Báo cảnh báo (402 Partial / 202 Manual Review), đơn giữ ở "pending".
+
+Case 4: Thanh toán MoMo thành công
+- Nhập SĐT 0909123456, tên NGUYEN VAN AN, OTP 123456.
+- Kết quả: Giao dịch thành công (resultCode = 0), đơn tự động duyệt ("approved").
+
+Case 5: Ví MoMo thiếu số dư hoặc sai mã OTP
+- Dùng SĐT 0918222333 (số dư 15.000đ) hoặc nhập OTP sai (VD: 999999).
+- Kết quả: Báo lỗi tương ứng (1005 hoặc 1003), cho phép nhập lại hoặc đổi sang COD.
+
+
+4. CÂU LỆNH SQL DỮ LIỆU ĐƠN HÀNG MẪU (CHẠY TRONG PHPMYADMIN NẾU CẦN)
+--------------------------------------------------------------------------------
+INSERT INTO orders (user_id, order_type, total_price, shipping_address, payment_method, status, created_at) VALUES
+(1, 'rent', 3500000, 'Người nhận: Nguyễn Văn An | SĐT: 0909111222 | Đ/C: 120 Võ Văn Ngân, Thủ Đức, TP.HCM', 'Thẻ/CK Vietcombank (Đã TT 3,500,000đ - Chủ thẻ: NGUYEN VAN AN - Số thẻ: ************5678 - Phát hành: 05/23 - Mã GD: FT2612119081)', 'approved', NOW()),
+(1, 'buy',  2390000, 'Người nhận: Trần Thị Bình | SĐT: 0918222333 | Đ/C: 45 Lê Lợi, Quận 1, TP.HCM', 'CK Techcombank (Thiếu 50,000đ - Thực nhận: 2,340,000đ - Mã GD: FT2612119082)', 'pending', NOW()),
+(1, 'rent', 1800000, 'Người nhận: Lê Hoàng Cường | SĐT: 0933444555 | Đ/C: 88 Nguyễn Huệ, Quận 1, TP.HCM', 'CK MB Bank (Chờ đối soát - Sai nội dung: "CHUYEN TIEN THUE MAY" - Mã GD: FT2612119083)', 'pending', NOW()),
+(1, 'buy',  4200000, 'Người nhận: Nguyễn Văn An | SĐT: 0909123456 | Đ/C: 15 Kha Vạn Cân, Thủ Đức, TP.HCM', 'Ví MoMo (Đã TT 4,200,000đ - Chủ ví: NGUYEN VAN AN - SĐT: 0909123456 - Mã GD: MOMO2612117741)', 'approved', NOW()),
+(1, 'rent', 5000000, 'Người nhận: Trần Thị Bình | SĐT: 0918222333 | Đ/C: 210 Điện Biên Phủ, Bình Thạnh, TP.HCM', 'Ví MoMo (Thất bại - Không đủ số dư - SĐT: 0918222333 - Mã GD: MOMO2612117742)', 'pending', NOW()),
+(1, 'buy',  1450000, 'Người nhận: Lê Hoàng Cường | SĐT: 0933444555 | Đ/C: 99 Phan Đăng Lưu, Phú Nhuận, TP.HCM', 'Ví điện tử MoMo (Người dùng hủy giao dịch - Mã GD: MOMO2612117743)', 'cancelled', NOW());
