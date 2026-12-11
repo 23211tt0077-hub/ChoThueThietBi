@@ -13,7 +13,7 @@ class AdminreviewController extends Controller {
     public function index() {
         $keyword     = trim($_GET['keyword'] ?? '');
         $rating      = !empty($_GET['rating']) ? (int)$_GET['rating'] : null;
-        $limit       = 10;
+        $limit       = 5;
         $currentPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 
         $totalRecords = $this->reviewModel->countReviewsAdmin($keyword, $rating);

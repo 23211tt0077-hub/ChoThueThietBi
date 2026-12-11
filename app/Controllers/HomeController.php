@@ -13,7 +13,7 @@ class HomeController extends Controller {
             'mode'        => trim($_GET['mode'] ?? '') // '' | 'buy' | 'rent'
         ];
 
-        $perPage       = 12;
+        $perPage       = 5;
         $totalProducts = $productModel->countFilteredProducts($filters);
         $totalPages    = max(1, (int)ceil($totalProducts / $perPage));
 

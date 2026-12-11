@@ -16,6 +16,7 @@ $sidebarFile    = __DIR__ . '/../../layouts/admin_sidebar.php';
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="/DOANBe1/public/images/favicon.avif">
     <title><?= htmlspecialchars($pageTitle ?? 'Quản lý gói dịch vụ') ?></title>
     <style>
         * { box-sizing: border-box; }
@@ -68,7 +69,7 @@ $sidebarFile    = __DIR__ . '/../../layouts/admin_sidebar.php';
         <?php $activeMenu = 'service'; require $sidebarFile; ?>
     <?php else: ?>
         <div class="sidebar">
-            <h2>ChoThueThietBi ADMIN</h2>
+            <h2>ADMIN</h2>
             <a href="/DOANBe1/admindashboard">📊 Bảng điều khiển</a>
             <a href="/DOANBe1/adminproduct">📦 Quản lý sản phẩm</a>
             <a href="/DOANBe1/admincategory">📂 Quản lý danh mục</a>

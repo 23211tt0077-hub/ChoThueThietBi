@@ -27,6 +27,7 @@ $defaultExpired = !empty($editVoucher['expired_at'])
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="/DOANBe1/public/images/favicon.avif">
     <title><?= htmlspecialchars($pageTitle ?? 'Quản lý Voucher') ?></title>
     <style>
         * { box-sizing: border-box; }
@@ -67,7 +68,7 @@ $defaultExpired = !empty($editVoucher['expired_at'])
 </head>
 <body>
 <div class="sidebar">
-            <h2>ChoThueThietBi ADMIN</h2>
+            <h2>ADMIN</h2>
             <a href="/DOANBe1/admindashboard">📊 Bảng điều khiển</a>
             <a href="/DOANBe1/adminproduct">📦 Quản lý sản phẩm</a>
             <a href="/DOANBe1/admincategory">📂 Quản lý danh mục</a>

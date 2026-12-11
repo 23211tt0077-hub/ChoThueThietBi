@@ -105,7 +105,42 @@ class OrderModel {
             return ['success' => false, 'message' => 'Lỗi hệ thống khi lưu đơn hàng. Vui lòng thử lại!'];
         }
     }
-    // 2. Lấy toàn bộ đơn hàng cho Admin (kèm tìm kiếm, bộ lọc & phân trang)
+
+    // 2. Đếm tổng số đơn hàng cho Admin (phục vụ lọc & phân trang)
+    public function countOrdersAdmin($keyword = '', $orderType = '', $status = '') {
+        $sql = "SELECT COUNT(*) 
+                FROM orders o 
+                JOIN users u ON o.user_id = u.id 
+                WHERE 1=1";
+        $params = [];
+
+        if (!empty($keyword)) {
+            $sql .= " AND (o.id LIKE :kw1 OR u.name LIKE :kw2 OR u.phone LIKE :kw3)";
+            $params[':kw1'] = '%' . $keyword . '%';
+            $params[':kw2'] = '%' . $keyword . '%';
+            $params[':kw3'] = '%' . $keyword . '%';
+        }
+
+        if (!empty($orderType)) {
+            $sql .= " AND o.order_type = :order_type";
+            $params[':order_type'] = $orderType;
+        }
+
+        if (!empty($status)) {
+            $sql .= " AND o.status = :status";
+            $params[':status'] = $status;
+        }
+
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val, PDO::PARAM_STR);
+        }
+
+        $stmt->execute();
+        return (int)$stmt->fetchColumn();
+    }
+
+    // 3. Lấy toàn bộ đơn hàng cho Admin (kèm tìm kiếm, bộ lọc & phân trang)
     public function getAllOrdersAdmin($keyword = '', $orderType = '', $status = '', $limit = null, $offset = 0) {
         $sql = "SELECT o.*, u.name AS customer_name, u.email AS customer_email, u.phone AS customer_phone 
                 FROM orders o 
@@ -149,9 +184,57 @@ class OrderModel {
         $stmt->execute();
         return $stmt->fetchAll();
     }
-    // 3. Tra cứu danh sách khách thuê thiết bị (Admin)
-   // 3. Tra cứu danh sách khách thuê thiết bị (Admin)
-    public function getRentersAdmin($keyword = '', $rentFilter = '') {
+
+    // 4. Đếm tổng số lượt khách thuê thiết bị cho Admin (phục vụ lọc & phân trang)
+    public function countRentersAdmin($keyword = '', $rentFilter = '') {
+        $sql = "SELECT COUNT(*)
+                FROM order_items oi
+                JOIN orders o ON oi.order_id = o.id
+                JOIN users u ON o.user_id = u.id
+                JOIN products p ON oi.product_id = p.id
+                WHERE oi.rental_end_date IS NOT NULL";
+        $params = [];
+
+        if (!empty($keyword)) {
+            $cleanId = preg_replace('/[^0-9]/', '', $keyword);
+            $sql .= " AND (
+                o.id = :order_id
+                OR u.name LIKE :kw1
+                OR u.phone LIKE :kw2
+                OR u.email LIKE :kw3
+                OR p.name LIKE :kw4
+                OR o.shipping_address LIKE :kw5
+            )";
+            $params[':order_id'] = ($cleanId !== '' && is_numeric($cleanId)) ? (int)$cleanId : 0;
+            $params[':kw1']      = '%' . $keyword . '%';
+            $params[':kw2']      = '%' . $keyword . '%';
+            $params[':kw3']      = '%' . $keyword . '%';
+            $params[':kw4']      = '%' . $keyword . '%';
+            $params[':kw5']      = '%' . $keyword . '%';
+        }
+
+        if ($rentFilter === 'active') {
+            $sql .= " AND o.status = 'shipping'";
+        } elseif ($rentFilter === 'overdue') {
+            $sql .= " AND o.status = 'shipping' AND oi.rental_end_date < CURDATE()";
+        } elseif ($rentFilter === 'pending') {
+            $sql .= " AND o.status IN ('pending', 'approved')";
+        } elseif ($rentFilter === 'completed') {
+            $sql .= " AND o.status = 'completed'";
+        }
+
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $key => $val) {
+            $type = ($key === ':order_id') ? PDO::PARAM_INT : PDO::PARAM_STR;
+            $stmt->bindValue($key, $val, $type);
+        }
+
+        $stmt->execute();
+        return (int)$stmt->fetchColumn();
+    }
+
+    // 5. Tra cứu danh sách khách thuê thiết bị (Admin - có phân trang)
+    public function getRentersAdmin($keyword = '', $rentFilter = '', $limit = null, $offset = 0) {
         $sql = "SELECT oi.*, 
                        o.id AS order_id, 
                        o.user_id,
@@ -203,11 +286,25 @@ class OrderModel {
 
         $sql .= " ORDER BY o.id DESC";
 
+        if ($limit !== null) {
+            $sql .= " LIMIT :limit OFFSET :offset";
+        }
+
         $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
+        foreach ($params as $key => $val) {
+            $type = ($key === ':order_id') ? PDO::PARAM_INT : PDO::PARAM_STR;
+            $stmt->bindValue($key, $val, $type);
+        }
+
+        if ($limit !== null) {
+            $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
+            $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        }
+
+        $stmt->execute();
         return $stmt->fetchAll();
     }
-    
+
     public function getAllOrders() {
         return $this->getAllOrdersAdmin();
     }
@@ -252,7 +349,7 @@ class OrderModel {
         ]);
     }
 
-    // 4. Xóa đơn hàng (xóa chi tiết đơn trước rồi xóa đơn chính)
+    // 6. Xóa đơn hàng (xóa chi tiết đơn trước rồi xóa đơn chính)
     public function deleteOrder($id) {
         try {
             $this->db->beginTransaction();
@@ -277,7 +374,8 @@ class OrderModel {
         $stmt->execute([':user_id' => (int)$userId]);
         return $stmt->fetchAll();
     }
-    // Cập nhật kết quả thanh toán giả lập (Ngân hàng / MoMo)
+
+    // 7. Cập nhật kết quả thanh toán giả lập (Ngân hàng / MoMo)
     public function updatePaymentResult($orderId, $status, $paymentMethodLabel) {
         $allowed = ['pending', 'approved', 'shipping', 'completed', 'cancelled'];
         if (!in_array($status, $allowed, true)) {

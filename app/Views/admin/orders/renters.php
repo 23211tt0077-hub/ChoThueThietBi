@@ -4,12 +4,21 @@
  * @var array $renters
  * @var string $currentKeyword
  * @var string $currentFilter
+ * @var int $currentPage
+ * @var int $totalPages
+ * @var int $totalRecords
+ * @var int $limit
  */
+$currentPage  = max(1, (int)($currentPage ?? 1));
+$totalPages   = max(1, (int)($totalPages ?? 1));
+$totalRecords = (int)($totalRecords ?? count($renters ?? []));
+$limit        = (int)($limit ?? 20);
 ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="/DOANBe1/public/images/favicon.avif">
     <title><?= htmlspecialchars($pageTitle ?? 'Tra cứu khách thuê thiết bị') ?></title>
     <style>
         * { box-sizing: border-box; }
@@ -44,11 +53,21 @@
         .bg-done { background: #d4edda; color: #155724; }
         .bg-cancel { background: #e2e3e5; color: #383d41; }
         .btn-detail { padding: 6px 12px; background: #2980b9; color: white; text-decoration: none; border-radius: 4px; font-size: 12px; font-weight: 600; }
+
+        /* Phân trang */
+        .pagination-wrap { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 10px; }
+        .pagination-info { font-size: 13px; color: #7f8c8d; }
+        .pagination { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }
+        .pagination a, .pagination span { display: inline-block; padding: 7px 13px; border-radius: 5px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid #dcdde1; background: white; color: #2c3e50; transition: 0.2s; }
+        .pagination a:hover { background: #eaf2f8; border-color: #2980b9; color: #2980b9; }
+        .pagination .active { background: #2980b9; color: white; border-color: #2980b9; }
+        .pagination .disabled { background: #f1f2f6; color: #b2bec3; pointer-events: none; }
+        .pagination .dots { border: none; background: transparent; padding: 7px 6px; color: #7f8c8d; }
     </style>
 </head>
 <body>
     <div class="sidebar">
-        <h2>ChoThueThietBi ADMIN</h2>
+        <h2>ADMIN</h2>
         <a href="/DOANBe1/admindashboard">📊 Bảng điều khiển</a>
         <a href="/DOANBe1/adminproduct">📦 Quản lý sản phẩm</a>
         <a href="/DOANBe1/admincategory">📂 Quản lý danh mục</a>
@@ -64,7 +83,7 @@
         <div class="top-bar">
             <div>
                 <h1><?= htmlspecialchars($pageTitle ?? 'Tra cứu khách thuê thiết bị') ?></h1>
-                <small style="color: #7f8c8d;">Tìm thấy <strong><?= count($renters ?? []) ?></strong> lượt thuê thiết bị</small>
+                <small style="color: #7f8c8d;">Tìm thấy <strong><?= $totalRecords ?></strong> lượt thuê thiết bị</small>
             </div>
             <a href="/DOANBe1/adminorder" class="btn-back">← Danh sách tất cả đơn hàng</a>
         </div>
@@ -172,6 +191,66 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Thanh phân trang -->
+        <?php if ($totalPages > 1): ?>
+            <?php
+                $buildPageUrl = function ($pageNum) use ($currentKeyword, $currentFilter) {
+                    $params = ['page' => $pageNum];
+                    if (!empty($currentKeyword)) {
+                        $params['keyword'] = $currentKeyword;
+                    }
+                    if (!empty($currentFilter)) {
+                        $params['rent_filter'] = $currentFilter;
+                    }
+                    return '/DOANBe1/adminorder/renters?' . http_build_query($params);
+                };
+
+                $startPage = max(1, $currentPage - 2);
+                $endPage   = min($totalPages, $currentPage + 2);
+            ?>
+            <div class="pagination-wrap">
+                <div class="pagination-info">
+                    Trang <strong><?= $currentPage ?></strong> / <strong><?= $totalPages ?></strong> (Hiển thị tối đa <?= $limit ?> lượt thuê/trang)
+                </div>
+
+                <div class="pagination">
+                    <?php if ($currentPage > 1): ?>
+                        <a href="<?= $buildPageUrl($currentPage - 1) ?>">&laquo; Trước</a>
+                    <?php else: ?>
+                        <span class="disabled">&laquo; Trước</span>
+                    <?php endif; ?>
+
+                    <?php if ($startPage > 1): ?>
+                        <a href="<?= $buildPageUrl(1) ?>">1</a>
+                        <?php if ($startPage > 2): ?>
+                            <span class="dots">...</span>
+                        <?php endif; ?>
+                    <?php endif; ?>
+
+                    <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
+                        <?php if ($i == $currentPage): ?>
+                            <span class="active"><?= $i ?></span>
+                        <?php else: ?>
+                            <a href="<?= $buildPageUrl($i) ?>"><?= $i ?></a>
+                        <?php endif; ?>
+                    <?php endfor; ?>
+
+                    <?php if ($endPage < $totalPages): ?>
+                        <?php if ($endPage < $totalPages - 1): ?>
+                            <span class="dots">...</span>
+                        <?php endif; ?>
+                        <a href="<?= $buildPageUrl($totalPages) ?>"><?= $totalPages ?></a>
+                    <?php endif; ?>
+
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a href="<?= $buildPageUrl($currentPage + 1) ?>">Sau &raquo;</a>
+                    <?php else: ?>
+                        <span class="disabled">Sau &raquo;</span>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 </body>
 </html>

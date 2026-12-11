@@ -17,7 +17,7 @@ class AdminserialController extends Controller {
         $keyword     = trim($_GET['keyword'] ?? '');
         $productId   = !empty($_GET['product_id']) ? (int)$_GET['product_id'] : null;
         $status      = trim($_GET['status'] ?? '');
-        $limit       = 10;
+        $limit       = 5;
         $currentPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 
         $totalRecords = $this->serialModel->countSerialsAdmin($keyword, $productId, $status);

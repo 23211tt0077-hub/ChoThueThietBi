@@ -15,7 +15,7 @@ class AdminsupportController extends Controller {
     public function index() {
         $keyword     = trim($_GET['keyword'] ?? '');
         $status      = trim($_GET['status'] ?? '');
-        $limit       = 10;
+        $limit       = 5;
         $currentPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 
         $totalRecords = $this->supportModel->countTicketsAdmin($keyword, $status);

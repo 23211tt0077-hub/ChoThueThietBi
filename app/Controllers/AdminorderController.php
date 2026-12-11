@@ -16,7 +16,7 @@ class AdminorderController extends Controller {
         $orderType = trim($_GET['order_type'] ?? '');
         $status    = trim($_GET['status'] ?? '');
 
-        $limit       = 20;
+        $limit       = 5;
         $currentPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 
         $totalRecords = $this->orderModel->countOrdersAdmin($keyword, $orderType, $status);
@@ -41,18 +41,33 @@ class AdminorderController extends Controller {
         ]);
     }
 
-    // 2. Tra cứu & tìm kiếm khách thuê thiết bị: GET /adminorder/renters
+    // 2. Tra cứu & tìm kiếm khách thuê thiết bị (có phân trang): GET /adminorder/renters
     public function renters() {
         $keyword    = trim($_GET['keyword'] ?? '');
         $rentFilter = trim($_GET['rent_filter'] ?? '');
 
-        $renters = $this->orderModel->getRentersAdmin($keyword, $rentFilter);
+        $limit       = 5;
+        $currentPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+
+        $totalRecords = $this->orderModel->countRentersAdmin($keyword, $rentFilter);
+        $totalPages   = max(1, (int)ceil($totalRecords / $limit));
+
+        if ($currentPage > $totalPages) {
+            $currentPage = $totalPages;
+        }
+
+        $offset  = ($currentPage - 1) * $limit;
+        $renters = $this->orderModel->getRentersAdmin($keyword, $rentFilter, $limit, $offset);
 
         $this->view('admin/orders/renters', [
             'pageTitle'      => 'Tra cứu & Quản lý khách thuê thiết bị',
             'renters'        => $renters,
             'currentKeyword' => $keyword,
-            'currentFilter'  => $rentFilter
+            'currentFilter'  => $rentFilter,
+            'currentPage'    => $currentPage,
+            'totalPages'     => $totalPages,
+            'totalRecords'   => $totalRecords,
+            'limit'          => $limit
         ]);
     }
 

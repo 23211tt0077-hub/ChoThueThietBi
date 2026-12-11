@@ -10,6 +10,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="/DOANBe1/public/images/favicon.avif">
     <title><?= htmlspecialchars($pageTitle) ?></title>
     <style>
         body { font-family: Arial, sans-serif; margin: 20px; }

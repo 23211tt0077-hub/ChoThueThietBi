@@ -17,7 +17,7 @@ class AdminuserController extends Controller {
         $keyword     = trim($_GET['keyword'] ?? '');
         $role        = trim($_GET['role'] ?? '');
         $status      = $_GET['status'] ?? '';
-        $limit       = 10;
+        $limit       = 5;
         $currentPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 
         $totalRecords = $this->userModel->countUsersAdmin($keyword, $role, $status);

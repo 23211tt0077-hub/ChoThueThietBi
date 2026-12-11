@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="/DOANBe1/public/images/favicon.avif">
     <title>Đặt hàng thành công</title>
     <style>
         body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }

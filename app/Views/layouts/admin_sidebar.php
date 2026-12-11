@@ -40,7 +40,7 @@ $userRole   = $_SESSION['user']['role'] ?? '';
 </style>
 
 <div class="sidebar">
-    <h2>ChoThueThietBi ADMIN</h2>
+    <h2>ADMIN</h2>
     <a href="/DOANBe1/admindashboard" class="<?= $activeMenu === 'dashboard' ? 'active' : '' ?>">📊 Bảng điều khiển</a>
     <a href="/DOANBe1/adminproduct" class="<?= $activeMenu === 'product' ? 'active' : '' ?>">📦 Quản lý sản phẩm</a>
     <a href="/DOANBe1/admincategory" class="<?= $activeMenu === 'category' ? 'active' : '' ?>">📂 Quản lý danh mục</a>

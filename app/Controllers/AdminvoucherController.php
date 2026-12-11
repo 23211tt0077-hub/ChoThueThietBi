@@ -17,7 +17,7 @@ class AdminvoucherController extends Controller {
 
     public function index() {
         $keyword     = trim($_GET['keyword'] ?? '');
-        $limit       = 10;
+        $limit       = 5;
         $currentPage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 
         $totalRecords = $this->voucherModel->countVouchersAdmin($keyword);

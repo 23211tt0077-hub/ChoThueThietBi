@@ -79,7 +79,7 @@ class AdminproductController extends Controller {
         $keyword         = trim($_GET['keyword'] ?? '');
         $currentCategory = !empty($_GET['category_id']) ? (int)$_GET['category_id'] : null;
 
-        $perPage       = 20;
+        $perPage       = 5;
         $totalProducts = $this->productModel->countAllAdmin($keyword, $currentCategory);
         $totalPages    = max(1, (int)ceil($totalProducts / $perPage));
         $currentPage   = max(1, min($totalPages, (int)($_GET['page'] ?? 1)));

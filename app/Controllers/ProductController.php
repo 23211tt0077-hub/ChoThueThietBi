@@ -22,7 +22,7 @@ class ProductController extends Controller {
             'sort'        => trim($_GET['sort'] ?? '')
         ];
 
-        $limit       = 8;
+        $limit       = 5;
         $currentPage = max(1, (int)($_GET['page'] ?? 1));
         $totalItems  = $this->productModel->countFilteredProducts($filters);
         $totalPages  = max(1, (int)ceil($totalItems / $limit));
